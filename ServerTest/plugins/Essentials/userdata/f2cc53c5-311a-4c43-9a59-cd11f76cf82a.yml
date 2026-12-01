@@ -1,0 +1,39 @@
+teleportenabled: true
+teleportauto: false
+godmode: false
+flymode: false
+muted: false
+jailed: false
+ip-address: 127.0.0.1
+afk: false
+socialspy: false
+npc: false
+powertoolsenabled: true
+accepting-pay: true
+baltop-exempt: false
+timestamps:
+  lastteleport: 0
+  lastheal: 0
+  mute: 0
+  jail: 0
+  onlinejail: 0
+  logout: 1796129516134
+  login: 1796129217440
+money: '0'
+last-account-name: BlazeLegend1981
+lastlocation:
+  world: c822c6b0-35f0-4267-8249-2ceda78688ec
+  world-name: world
+  x: -104.5
+  y: 63.0
+  z: -106.5
+  yaw: 0.4568861722946167
+  pitch: 0.0
+logoutlocation:
+  world: c822c6b0-35f0-4267-8249-2ceda78688ec
+  world-name: world
+  x: -99.71407819016524
+  y: 63.0
+  z: -24.583489679659152
+  yaw: -166.3501739501953
+  pitch: 4.649970531463623

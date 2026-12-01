@@ -1,0 +1,1864 @@
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# About Plugin/Author #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+#
+# Plugin Name: Wizards
+# Original Author: Jose Manuel Gassin Perez-Traverso
+# 1.21.2 Port & Enhancements: BlazeLegend1981
+# Bukkit Profile: http://dev.bukkit.org/profiles/Mayhem777/
+# Description: As the name says, this plugin is a mix of RPG and MAGIC, you can become a Wizard with a ton of spells (currently 33 different spells!) to learn and use, mana system (various ways to regen mana), levels... 
+#
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# About Plugin/Author #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# Commands & Permissions #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+#
+# -CORE PERMISSION-			|		wizards.admin					|		Grants access to all Plugin features/commands.
+# -CORE PERMISSION-			|		wizards.user					|		Grants access to all User designed features/commands.
+# /wiz reload 				|		wizards.admin					|		Reloads this file.
+# /wiz regen				|		wizards.admin					|		Fills your mana to the max.
+# /wiz list 				|		wizards.user					|		Checks the list of Available Wizard Paths.
+# /wiz spell <spell name> 	|		wizards.user					|		Checks the info about that spell.
+# /wiz info <wizard path> 	|		wizards.user					|		Shows ALL the info about the Wizard Path, spells, levels...
+# /wiz info				 	|		wizards.user					|		This one will show your current Wizard Path Info.
+# /wiz pick <wizard path> 	|		wizards.path.<wizard path>		|		Grants the possibility to pick that Wizard Path. Ex: "wizards.path.fire_wizard"
+# /wiz spell <spell name> 	|		wizards.user					|		Checks your current mana.
+# /wiz leave				|		wizards.user					|		DOUBLE CONFIRMATION COMMAND, WILL DELETE ALL YOUR WIZARD PROGRESS.>
+# /wiz help					|		wizards.user					|		Shows the list of commands.
+# ...						|		wizards.mana.bypass				|		Bypasses the mana cost of all spells.
+# ...						|		wizards.cooldown.bypass			|		Bypasses the CoolDown of all spells.
+#
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# Commands & Permissions #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# Plugin Version #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+#
+# Don't change this or your config will be renamed to "old_config.yml" and the correct config.yml version will be created. (Same system for the lang files)
+Version: 1.5.2
+#
+#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-# Plugin Version #-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+
+
+#====================================== Language Settings ======================================#
+### Select the language file you wish, this plugin supports "spanish", "english" and "german" from default, feel free to edit or add the files you wish:
+# For more lang files check the plugin page for pastebin links, if you want to contribute feel free to PM me with the translation in pastebin :)
+Language: english
+
+#====================================== Performance Settings ======================================#
+### Save Player Data each (seconds).
+# Data is saved on logout/disconnect/kick and server shut down, but for normal saving you can customize this parameter to avoid lag (because saving ALL online PLAYER DATA EACH SECOND can obviously generate lag if you have 100+ players)
+# Don't worry about gameplay, the data is stored in memory at real time so players will not notice any issue, only if you set a LONG interval and server crashes (so players will lose their last changes).
+Save_Data: 60
+
+#====================================== Chat Settings ======================================#
+### Here you can customize the Chat format for Wizards.
+# Enable Chat Formatting?
+Enable_Chat_Prefixes: false
+
+### Wizard Chat Format, color/format support.
+# %player -> Player Name
+# %path -> Wizard Path Name
+# %level -> Wizard Level
+Wizard_Chat_Format: '&6[ &5%player&6 ] [ &3%path&6 &b%level&6 ] &f> '
+
+#====================================== Mana System Settings ======================================#
+### You can set an infinite amount of custom mana potions, just modify/add/remove the ones you wish with the same format (Potion_4... Potion_5...)
+# You can add all the lines you wish for each potion, just add more lines like the examples.
+# All messages have full color/format support.
+Mana_Potions:
+  Potion_1:
+    Name: '&b[&9Small&b] &3Mana Potion'
+    Recover: 50
+    Lore:
+    - '&5This potion recovers &b%mana &5amount of mana!'
+  Potion_2:
+    Name: '&b[&9Medium&b] &3Mana Potion'
+    Recover: 100
+    Lore:
+    - '&5This potion recovers &b%mana &5amount of mana!'
+  Potion_3:
+    Name: '&b[&9King Size&b] &3Mana Potion'
+    Recover: 200
+    Lore:
+    - '&5This potion recovers &b%mana &5amount of mana!'
+    - '&8Maybe you need to eat something to digest this XD'
+
+### Recover mana on leveling...
+# "true" to refill the mana to the max, "false" to just recover the mana obtained in the leveling.
+Refill_Mana: false
+
+#====================================== WorldGuard Region Settings ======================================#
+### WARNING: YOU NEED "WORLDGUARD" AND "WORLDEDIT" INSTALLED TO USE THIS FEATURE OR YOU'LL GET INFINITE ERRORS!
+# Enable WorldGuard Region Feature? (false means no spell restriction)
+Enable_WorldGuard_Hook_For_Spells: false
+
+### Region Whitelist (regions in which spells are permitted)
+# Example, i want Wizards use spells anywhere in the world except in cities, so i have a region for cities called "city1, city2 etc", so, they can cast spells anywhere EXCEPT in "city" regions.
+# USE ALWAYS LOWERCASE, WORLDGUARD SAVES ALL REGION NAMES IN LOWERCASE!
+Spell_Casting_Region_Whitelist:
+- arena
+- coliseum
+
+### If player is not in any region (true to allow spell casting, false to restrict non whitelisted spells)
+Spell_Casting_On_No_Region: true
+
+#====================================== Mana & Exp Drops ======================================#
+### Set the chance to drop potions for each mob, as before, modify/add/remove them as you wish, if you don't want an entity to drop any potion just leave the entity name (like i did with some animals)
+# An entity can drop MORE than 1 potion (if has various potions with chances), for example, a Blaze can drop Potion_1, Potion_2 and even Potion_3 in the same kill if the player is lucky.
+# For EXP, will ALWAYS drop (unless you set the EXP to 0) a Special Nether Star containing the EXP, the nether start will not be stored in the player inventory, will just add exp to the Wizard EXP to level up Wizard Levels.
+# Also, exp can have decimals like: 30.5.
+
+### Anti Farm options and utility options:
+# Remember... you need WorldGuard + WorldEdit to enable the region blacklist for drops.
+# Disabling drops for mobs killed by fire is useful to prevent undead from dropping items when dying from sunlight.
+# Disabling drops from mobs spawned in mob spawners will only work if mobs have been spawned in this server run because the mob data is reset with the memory.
+Anti_Farm_Utilities:
+  Disable_Drops_If:
+    Mobs_From_Spawners: false
+    Mobs_Killed_By_Falls: false
+    Mobs_Killed_By_Fire: false
+  Disable_Drops_in_WorldGuard_Regions:
+    Enabled: false
+    Regions:
+    - arena
+    - no_drops_region
+
+### Configure entity Exp and Potion Drops!
+Entity_Drops:
+  BAT:
+    EXP: 0
+    Potion_1: 5
+  BLAZE:
+    EXP: 35
+    Potion_1: 50
+    Potion_2: 25
+    Potion_3: 10
+  CAVE_SPIDER:
+    EXP: 7
+    Potion_1: 15
+    Potion_2: 7
+  CHICKEN:
+    EXP: 0
+  COW:
+    EXP: 0
+  CREEPER:
+    EXP: 7
+    Potion_1: 15
+    Potion_2: 7
+  ENDER_DRAGON:
+    EXP: 100
+    Potion_1: 100
+    Potion_2: 100
+    Potion_3: 100
+  ENDERMAN:
+    EXP: 25
+    Potion_2: 50
+  GHAST:
+    EXP: 25
+    Potion_2: 35
+    Potion_3: 15
+  GIANT:
+    EXP: 100
+    Potion_1: 100
+    Potion_2: 75
+    Potion_3: 35
+  IRON_GOLEM:
+    EXP: 25
+    Potion_2: 40
+  MAGMA_CUBE:
+    EXP: 7
+    Potion_1: 20
+    Potion_2: 5
+  MUSHROOM_COW:
+    EXP: 50
+    Potion_3: 50
+  OCELOT:
+    EXP: 0
+    Potion_1: 12
+  PIG:
+    EXP: 0
+  PIG_ZOMBIE:
+    EXP: 7
+    Potion_1: 20
+    Potion_2: 9
+  PLAYER:
+    EXP: 20
+    Potion_1: 20
+    Potion_2: 10
+    Potion_3: 3
+  SHEEP:
+    EXP: 0
+  SILVERFISH:
+    EXP: 3
+    Potion_1: 15
+  SKELETON:
+    EXP: 5
+    Potion_1: 15
+    Potion_2: 4
+  SLIME:
+    EXP: 3
+    Potion_1: 5
+    Potion_2: 1
+    Potion_3: 1
+  SNOWMAN:
+    EXP: 0
+    Potion_2: 15
+  SPIDER:
+    EXP: 4
+    Potion_1: 15
+    Potion_2: 4
+  SQUID:
+    EXP: 0
+  VILLAGER:
+    EXP: 0
+    Potion_1: 10
+  WITCH:
+    EXP: 30
+    Potion_1: 20
+    Potion_2: 20
+    Potion_3: 10
+  WITHER:
+    EXP: 125
+    Potion_1: 100
+    Potion_2: 100
+    Potion_3: 100
+  WITHER_SKELETON:
+    EXP: 30
+    Potion_2: 35
+    Potion_3: 15
+  WOLF:
+    EXP: 3
+    Potion_1: 10
+    Potion_2: 4
+  ZOMBIE:
+    EXP: 4
+    Potion_1: 10
+    Potion_2: 2
+
+#====================================== Spell Settings ======================================#
+### Here you can fully customize your spells, mana cost per cast, cooldown (seconds, set it to 0 to disable) etc, some notes:
+### You can change the spell description in the LANG files.
+### Whitelisted Spells will not be affected by region restrictions, they will work ANYWHERE.
+### You can add/remove all the spell levels you want, don't forget to follow a correct order "Level_1", "Level_2" etc.
+### Specific Parameters:
+# Projectile_Speed: Speed Acceleration % for projectile (not all projectiles have the same base speed).
+# Explosion_Power: Power of the explosion. Note: TNT has a power of 4.
+# Destroy_Blocks: destroy blocks on explosion? 
+# Ignite_Blocks: ignite blocks on explosion?
+# Cast_Range: max range to cast the spell, some spells will be cast to the max range if you're trying to target something out of the range (like the Destruction spell).
+# Effect_Range: like auras, the spell will have effect inside the area range.
+# Aura_Range: max aura range, entities out of the range will not be affected.
+# Aura_Duration: time (seconds) for the duration of the aura.
+# Aura_Timing: time (seconds) in which aura applies their effects (for example; by default, the Fire Aura will apply burns to entities every 4 seconds.)
+# Burn_Time: burn duration (seconds) for the affected entity.
+# Explosion_Timing: delay time (seconds) between explosions in a "curse" kind spell.
+# Explosion_Amount: number of explosions to generate.
+# Damage: flat damage (ignores armor), 2 damage = 1 heart, example; 20 damage -> instakill a player (10 hearts)
+# Damage_Times: amount of times the damage will be applied to the entity/ies affected by the spell.
+# Damage_Timing: delay time (seconds) between hits(apply damage to entity) in a "curse" kind spell.
+# Slow_Power: a slow power of 6 TOTALLY paralizes the affected entity, more than 6 will cause problems, (entities walk back and other weird issues) so try to use from 1 to 6.
+# Slow_Duration: duration (seconds) for the slow debuff.
+# Buff_Power(BUFF_NAME): Power Level for BUFF, bukkit messes up with buff level so "Power: 5" doesn't means "Level: 5".
+# Buff_Duration(BUFF_NAME): time (seconds) for specified buff.
+# Push_Power: power of the push.
+# Attraction_Range: like the effect range, the attraction range will determine the max range of the effect.
+# Attraction_Power: power of the attraction effect.
+# Attraction_Timing: time between attraction executions.
+# Attraction_Amount: amount of time the effect will be triggered.
+# Healing_Percentage: the heals are determined by a percentage of max health, a player has 20 ->(10 hearts) so 25% of healing will heal the player 5 ->(2,5 hearts).
+# Burn_Time(Undead): like the normal burn time, but will only affect undead entities.
+# Blind_Power: power of the effect (blind), similar to slow.
+# Blind_Duration: duration for the effect, similar to slow.
+# Entity_Detection_Range: entity detection range for summoned entities, like Swine Fury (pig).
+### Duration in seconds before ice blocks created by IceWall and IceJail melt automatically (set to 0 for permanent ice):
+Temporary_Ice_Seconds: 8
+
+Spells:
+  FireBall:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 6
+      Specific_Parameters:
+        Projectile_Speed: 100
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 14
+      CoolDown: 5
+      Specific_Parameters:
+        Projectile_Speed: 125
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 18
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 150
+
+  FireBlast:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 8
+      Specific_Parameters:
+        Projectile_Speed: 100
+        Explosion_Power: 2
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 9
+      Specific_Parameters:
+        Projectile_Speed: 120
+        Explosion_Power: 3
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 25
+      CoolDown: 10
+      Specific_Parameters:
+        Projectile_Speed: 140
+        Explosion_Power: 4
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+
+  Destruction:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 12
+      CoolDown: 10
+      Specific_Parameters:
+        Cast_Range: 15
+        Explosion_Power: 3
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 9
+      Specific_Parameters:
+        Cast_Range: 18
+        Explosion_Power: 3
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 9
+      Specific_Parameters:
+        Cast_Range: 20
+        Explosion_Power: 4
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+
+  FireAura:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 60
+      Specific_Parameters:
+        Aura_Duration: 30
+        Aura_Range: 6
+        Aura_Timing: 4
+        Burn_Time: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 90
+      Specific_Parameters:
+        Aura_Duration: 45
+        Aura_Range: 7
+        Aura_Timing: 5
+        Burn_Time: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 40
+      CoolDown: 120
+      Specific_Parameters:
+        Aura_Duration: 60
+        Aura_Range: 8
+        Aura_Timing: 4
+        Burn_Time: 5
+
+  FireSnake:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 13
+      CoolDown: 10
+      Specific_Parameters:
+        Cast_Range: 10
+        Explosion_Power: 5
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 9
+      Specific_Parameters:
+        Cast_Range: 14
+        Explosion_Power: 6
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 27
+      CoolDown: 8
+      Specific_Parameters:
+        Cast_Range: 18
+        Explosion_Power: 7
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+
+  EyesOfDoom:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 20
+      Specific_Parameters:
+        Cast_Range: 15
+        Explosion_Power: 1
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 4
+        Explosion_Amount: 3
+        Burn_Time: 15
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 40
+      CoolDown: 23
+      Specific_Parameters:
+        Cast_Range: 17
+        Explosion_Power: 1
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 4
+        Explosion_Amount: 3
+        Burn_Time: 18
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 55
+      CoolDown: 26
+      Specific_Parameters:
+        Cast_Range: 20
+        Explosion_Power: 1
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 4
+        Explosion_Amount: 4
+        Burn_Time: 18
+    Level_4:
+      Whitelisted_Spell: false
+      Mana_Cost: 75
+      CoolDown: 35
+      Specific_Parameters:
+        Cast_Range: 25
+        Explosion_Power: 2
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 6
+        Explosion_Amount: 6
+        Burn_Time: 25
+
+  Meteor:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 30
+      Specific_Parameters:
+        Cast_Range: 25
+        Explosion_Power: 10
+        Destroy_Blocks: false
+        Ignite_Blocks: true
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 36
+      CoolDown: 28
+      Specific_Parameters:
+        Cast_Range: 26
+        Explosion_Power: 11
+        Destroy_Blocks: false
+        Ignite_Blocks: true
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 42
+      CoolDown: 25
+      Specific_Parameters:
+        Cast_Range: 28
+        Explosion_Power: 13
+        Destroy_Blocks: false
+        Ignite_Blocks: true
+
+  FrostBite:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 4
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 100
+        Damage: 1
+        Slow_Power: 3
+        Slow_Duration: 5
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 6
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 115
+        Damage: 2
+        Slow_Power: 3
+        Slow_Duration: 5
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 8
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 130
+        Damage: 3
+        Slow_Power: 3
+        Slow_Duration: 6
+
+  Hypothermia:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 6
+      CoolDown: 6
+      Specific_Parameters:
+        Cast_Range: 15
+        Slow_Power: 5
+        Slow_Duration: 7
+        Damage: 1
+        Damage_Timing: 2
+        Damage_Times: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 9
+      CoolDown: 7
+      Specific_Parameters:
+        Cast_Range: 16
+        Slow_Power: 5
+        Slow_Duration: 8
+        Damage: 1
+        Damage_Timing: 3
+        Damage_Times: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 12
+      CoolDown: 8
+      Specific_Parameters:
+        Cast_Range: 17
+        Slow_Power: 5
+        Slow_Duration: 9
+        Damage: 1
+        Damage_Timing: 4
+        Damage_Times: 5
+
+  IceAura:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 18
+      CoolDown: 50
+      Specific_Parameters:
+        Aura_Duration: 30
+        Aura_Range: 8
+        Aura_Timing: 5
+        Slow_Power: 2
+        Slow_Duration: 4
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 24
+      CoolDown: 70
+      Specific_Parameters:
+        Aura_Duration: 45
+        Aura_Range: 8
+        Aura_Timing: 5
+        Slow_Power: 3
+        Slow_Duration: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 90
+      Specific_Parameters:
+        Aura_Duration: 60
+        Aura_Range: 9
+        Aura_Timing: 5
+        Slow_Power: 4
+        Slow_Duration: 4
+
+  IceJail:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 60
+      Specific_Parameters:
+        Projectile_Speed: 80
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 40
+      CoolDown: 55
+      Specific_Parameters:
+        Projectile_Speed: 90
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 50
+      CoolDown: 45
+      Specific_Parameters:
+        Projectile_Speed: 100
+
+  IceWall:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 20
+      Specific_Parameters:
+        Cast_Range: 15
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 22
+      CoolDown: 18
+      Specific_Parameters:
+        Cast_Range: 18
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 28
+      CoolDown: 15
+      Specific_Parameters:
+        Cast_Range: 22
+
+  Blizzard:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 30
+      Specific_Parameters:
+        Effect_Range: 15
+        Damage: 10
+        Slow_Power: 6
+        Slow_Duration: 10
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 45
+      CoolDown: 36
+      Specific_Parameters:
+        Effect_Range: 16
+        Damage: 12
+        Slow_Power: 6
+        Slow_Duration: 12
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 60
+      CoolDown: 42
+      Specific_Parameters:
+        Effect_Range: 17
+        Damage: 15
+        Slow_Power: 6
+        Slow_Duration: 14
+
+  Bolt:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 6
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 150
+        Damage: 1
+        Damage_Timing: 1
+        Damage_Times: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 8
+      CoolDown: 4
+      Specific_Parameters:
+        Projectile_Speed: 180
+        Damage: 1
+        Damage_Timing: 1
+        Damage_Times: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 11
+      CoolDown: 5
+      Specific_Parameters:
+        Projectile_Speed: 215
+        Damage: 1
+        Damage_Timing: 1
+        Damage_Times: 5
+
+  Thunder:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 9
+      CoolDown: 9
+      Specific_Parameters:
+        Cast_Range: 15
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 12
+      CoolDown: 8
+      Specific_Parameters:
+        Cast_Range: 16
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 7
+      Specific_Parameters:
+        Cast_Range: 17
+
+  ThunderBolt:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 16
+      Specific_Parameters:
+        Cast_Range: 15
+        Explosion_Power: 3
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 15
+      Specific_Parameters:
+        Cast_Range: 17
+        Explosion_Power: 3
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 25
+      CoolDown: 15
+      Specific_Parameters:
+        Cast_Range: 19
+        Explosion_Power: 4
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+
+  StaticAura:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 70
+      Specific_Parameters:
+        Aura_Duration: 30
+        Aura_Range: 7
+        Aura_Timing: 4
+        Damage: 2
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 45
+      CoolDown: 90
+      Specific_Parameters:
+        Aura_Duration: 40
+        Aura_Range: 8
+        Aura_Timing: 4
+        Damage: 2
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 65
+      CoolDown: 110
+      Specific_Parameters:
+        Aura_Duration: 50
+        Aura_Range: 9
+        Aura_Timing: 3
+        Damage: 2
+
+  StormChild:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 60
+      CoolDown: 120
+      Specific_Parameters:
+        Aura_Duration: 45
+        Aura_Range: 10
+        Aura_Timing: 5
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 90
+      CoolDown: 160
+      Specific_Parameters:
+        Aura_Duration: 65
+        Aura_Range: 12
+        Aura_Timing: 5
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 120
+      CoolDown: 200
+      Specific_Parameters:
+        Aura_Duration: 90
+        Aura_Range: 12
+        Aura_Timing: 4
+
+  LightningVeins:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 30
+      Specific_Parameters:
+        Cast_Range: 20
+        Effect_Range: 5
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 36
+      CoolDown: 26
+      Specific_Parameters:
+        Cast_Range: 21
+        Effect_Range: 5
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 42
+      CoolDown: 22
+      Specific_Parameters:
+        Cast_Range: 22
+        Effect_Range: 5
+    Level_4:
+      Whitelisted_Spell: false
+      Mana_Cost: 50
+      CoolDown: 18
+      Specific_Parameters:
+        Cast_Range: 25
+        Effect_Range: 6
+
+  Mobility:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 60
+      Specific_Parameters:
+        Buff_Power(SPEED): 3
+        Buff_Duration(SPEED): 40
+        Buff_Power(JUMP): 3
+        Buff_Duration(JUMP): 40
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 13
+      CoolDown: 65
+      Specific_Parameters:
+        Buff_Power(SPEED): 3
+        Buff_Duration(SPEED): 45
+        Buff_Power(JUMP): 3
+        Buff_Duration(JUMP): 45
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 70
+      Specific_Parameters:
+        Buff_Power(SPEED): 4
+        Buff_Duration(SPEED): 45
+        Buff_Power(JUMP): 3
+        Buff_Duration(JUMP): 45
+
+  Invisibility:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 120
+      Specific_Parameters:
+        Buff_Power(INVISIBILITY): 1
+        Buff_Duration(INVISIBILITY): 30
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 100
+      Specific_Parameters:
+        Buff_Power(INVISIBILITY): 1
+        Buff_Duration(INVISIBILITY): 45
+
+  PsychoWave:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 14
+      Specific_Parameters:
+        Cast_Range: 10
+        Damage: 5
+        Push_Power: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 16
+      Specific_Parameters:
+        Cast_Range: 13
+        Damage: 6
+        Push_Power: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 22
+      CoolDown: 18
+      Specific_Parameters:
+        Cast_Range: 16
+        Damage: 7
+        Push_Power: 5
+
+  NightVision:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 5
+      CoolDown: 60
+      Specific_Parameters:
+        Buff_Power(NIGHT_VISION): 1
+        Buff_Duration(NIGHT_VISION): 50
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 120
+      Specific_Parameters:
+        Buff_Power(NIGHT_VISION): 1
+        Buff_Duration(NIGHT_VISION): 100
+
+  Telekinesis:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 1
+      CoolDown: 2
+      Specific_Parameters:
+        Cast_Range: 15
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 2
+      CoolDown: 2
+      Specific_Parameters:
+        Cast_Range: 20
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 3
+      CoolDown: 2
+      Specific_Parameters:
+        Cast_Range: 25
+
+  FusRoDah:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 25
+      Specific_Parameters:
+        Effect_Range: 15
+        Push_Power: 5
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 22
+      CoolDown: 22
+      Specific_Parameters:
+        Effect_Range: 17
+        Push_Power: 7
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 29
+      CoolDown: 19
+      Specific_Parameters:
+        Effect_Range: 19
+        Push_Power: 9
+
+  Void:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 40
+      CoolDown: 50
+      Specific_Parameters:
+        Cast_Range: 25
+        Explosion_Power: 8
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 2
+        Explosion_Amount: 6
+        Attraction_Range: 15
+        Attraction_Power: 2
+        Attraction_Timing: 1
+        Attraction_Amount: 12
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 60
+      CoolDown: 55
+      Specific_Parameters:
+        Cast_Range: 30
+        Explosion_Power: 9
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 2
+        Explosion_Amount: 7
+        Attraction_Range: 16
+        Attraction_Power: 3
+        Attraction_Timing: 1
+        Attraction_Amount: 14
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 80
+      CoolDown: 60
+      Specific_Parameters:
+        Cast_Range: 35
+        Explosion_Power: 10
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Explosion_Timing: 2
+        Explosion_Amount: 8
+        Attraction_Range: 17
+        Attraction_Power: 4
+        Attraction_Timing: 1
+        Attraction_Amount: 16
+
+  SelfHeal:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 4
+      CoolDown: 15
+      Specific_Parameters:
+        Healing_Percentage: 25
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 6
+      CoolDown: 14
+      Specific_Parameters:
+        Healing_Percentage: 32
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 8
+      CoolDown: 13
+      Specific_Parameters:
+        Healing_Percentage: 39
+
+  HolyLight:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 8
+      CoolDown: 16
+      Specific_Parameters:
+        Effect_Range: 6
+        Burn_Time(Undead): 5
+        Blind_Power: 5
+        Blind_Duration: 10
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 11
+      CoolDown: 16
+      Specific_Parameters:
+        Effect_Range: 7
+        Burn_Time(Undead): 7
+        Blind_Power: 5
+        Blind_Duration: 12
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 15
+      Specific_Parameters:
+        Effect_Range: 8
+        Burn_Time(Undead): 10
+        Blind_Power: 5
+        Blind_Duration: 14
+
+  SuperSoldier:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 180
+      Specific_Parameters:
+        Cast_Range: 15
+        Buff_Power(INCREASE_DAMAGE): 3
+        Buff_Duration(INCREASE_DAMAGE): 50
+        Buff_Power(DAMAGE_RESISTANCE): 3
+        Buff_Duration(DAMAGE_RESISTANCE): 50
+        Buff_Power(FIRE_RESISTANCE): 3
+        Buff_Duration(FIRE_RESISTANCE): 50
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 25
+      CoolDown: 180
+      Specific_Parameters:
+        Cast_Range: 18
+        Buff_Power(INCREASE_DAMAGE): 3
+        Buff_Duration(INCREASE_DAMAGE): 75
+        Buff_Power(DAMAGE_RESISTANCE): 3
+        Buff_Duration(DAMAGE_RESISTANCE): 75
+        Buff_Power(FIRE_RESISTANCE): 3
+        Buff_Duration(FIRE_RESISTANCE): 75
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 35
+      CoolDown: 180
+      Specific_Parameters:
+        Cast_Range: 20
+        Buff_Power(INCREASE_DAMAGE): 4
+        Buff_Duration(INCREASE_DAMAGE): 75
+        Buff_Power(DAMAGE_RESISTANCE): 4
+        Buff_Duration(DAMAGE_RESISTANCE): 75
+        Buff_Power(FIRE_RESISTANCE): 4
+        Buff_Duration(FIRE_RESISTANCE): 75
+
+  AreaHealing:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 15
+      CoolDown: 40
+      Specific_Parameters:
+        Effect_Range: 10
+        Healing_Percentage: 15
+        Burn_Time(Undead): 6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 21
+      CoolDown: 42
+      Specific_Parameters:
+        Effect_Range: 11
+        Healing_Percentage: 18
+        Burn_Time(Undead): 8
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 27
+      CoolDown: 44
+      Specific_Parameters:
+        Effect_Range: 12
+        Healing_Percentage: 21
+        Burn_Time(Undead): 10
+
+  SwineFury:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 28
+      CoolDown: 20
+      Specific_Parameters:
+        Cast_Range: 15
+        Explosion_Power: 6
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Entity_Detection_Range: 10
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 35
+      CoolDown: 22
+      Specific_Parameters:
+        Cast_Range: 18
+        Explosion_Power: 6
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Entity_Detection_Range: 13
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 42
+      CoolDown: 24
+      Specific_Parameters:
+        Cast_Range: 21
+        Explosion_Power: 7
+        Destroy_Blocks: false
+        Ignite_Blocks: false
+        Entity_Detection_Range: 16
+
+  RegenerationAura:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 25
+      CoolDown: 80
+      Specific_Parameters:
+        Aura_Duration: 45
+        Aura_Range: 5
+        Aura_Timing: 6
+        Buff_Power(REGENERATION): 1
+        Buff_Duration(REGENERATION): 2
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 50
+      CoolDown: 100
+      Specific_Parameters:
+        Aura_Duration: 60
+        Aura_Range: 6
+        Aura_Timing: 6
+        Buff_Power(REGENERATION): 1
+        Buff_Duration(REGENERATION): 3
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 75
+      CoolDown: 120
+      Specific_Parameters:
+        Aura_Duration: 80
+        Aura_Range: 7
+        Aura_Timing: 6
+        Buff_Power(REGENERATION): 2
+        Buff_Duration(REGENERATION): 3
+
+  LightChains:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 35
+      CoolDown: 20
+      Specific_Parameters:
+        Projectile_Speed: 125
+        Damage: 5
+        Burn_Time: 10
+        Slow_Power: 6
+        Slow_Duration: 6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 42
+      CoolDown: 24
+      Specific_Parameters:
+        Projectile_Speed: 145
+        Damage: 6
+        Burn_Time: 12
+        Slow_Power: 6
+        Slow_Duration: 7
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 50
+      CoolDown: 28
+      Specific_Parameters:
+        Projectile_Speed: 170
+        Damage: 7
+        Burn_Time: 14
+        Slow_Power: 6
+        Slow_Duration: 8
+
+  FlameDash:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 12
+      CoolDown: 10
+      Specific_Parameters:
+        Dash_Power: 1.7
+        Dash_Ticks: 12
+        Effect_Range: 2.2
+        Damage: 4
+        Burn_Time: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 9
+      Specific_Parameters:
+        Dash_Power: 2.0
+        Dash_Ticks: 14
+        Effect_Range: 2.5
+        Damage: 6
+        Burn_Time: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 8
+      Specific_Parameters:
+        Dash_Power: 2.3
+        Dash_Ticks: 16
+        Effect_Range: 2.8
+        Damage: 8
+        Burn_Time: 5
+
+  InfernoNova:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 22
+      CoolDown: 18
+      Specific_Parameters:
+        Effect_Range: 6
+        Damage: 5
+        Burn_Time: 4
+        Push_Power: 1.6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 28
+      CoolDown: 16
+      Specific_Parameters:
+        Effect_Range: 7
+        Damage: 7
+        Burn_Time: 5
+        Push_Power: 2.0
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 35
+      CoolDown: 15
+      Specific_Parameters:
+        Effect_Range: 8
+        Damage: 9
+        Burn_Time: 6
+        Push_Power: 2.4
+
+  FrostNova:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 18
+      CoolDown: 16
+      Specific_Parameters:
+        Effect_Range: 6
+        Damage: 3
+        Freeze_Seconds: 6
+        Slow_Power: 3
+        Slow_Duration: 4
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 24
+      CoolDown: 15
+      Specific_Parameters:
+        Effect_Range: 7
+        Damage: 5
+        Freeze_Seconds: 8
+        Slow_Power: 4
+        Slow_Duration: 5
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 30
+      CoolDown: 14
+      Specific_Parameters:
+        Effect_Range: 9
+        Damage: 7
+        Freeze_Seconds: 10
+        Slow_Power: 5
+        Slow_Duration: 6
+
+  GlacialLance:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 14
+      CoolDown: 8
+      Specific_Parameters:
+        Cast_Range: 18
+        Damage: 6
+        Freeze_Seconds: 4
+        Slow_Power: 3
+        Slow_Duration: 3
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 19
+      CoolDown: 7
+      Specific_Parameters:
+        Cast_Range: 24
+        Damage: 8
+        Freeze_Seconds: 5
+        Slow_Power: 4
+        Slow_Duration: 4
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 24
+      CoolDown: 6
+      Specific_Parameters:
+        Cast_Range: 30
+        Damage: 11
+        Freeze_Seconds: 6
+        Slow_Power: 5
+        Slow_Duration: 5
+
+  ChainLightning:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 14
+      Specific_Parameters:
+        Cast_Range: 16
+        Chain_Range: 7
+        Max_Targets: 2
+        Damage: 6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 26
+      CoolDown: 13
+      Specific_Parameters:
+        Cast_Range: 20
+        Chain_Range: 8
+        Max_Targets: 3
+        Damage: 7
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 34
+      CoolDown: 12
+      Specific_Parameters:
+        Cast_Range: 24
+        Chain_Range: 10
+        Max_Targets: 4
+        Damage: 9
+
+  TempestLeap:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 10
+      Specific_Parameters:
+        Leap_Power: 1.3
+        Leap_Upward: 0.75
+        No_Fall_Duration: 5
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 13
+      CoolDown: 9
+      Specific_Parameters:
+        Leap_Power: 1.6
+        Leap_Upward: 0.9
+        No_Fall_Duration: 6
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 8
+      Specific_Parameters:
+        Leap_Power: 1.9
+        Leap_Upward: 1.05
+        No_Fall_Duration: 8
+
+  Gravity:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 22
+      Specific_Parameters:
+        Effect_Range: 7
+        Levitation_Power: 1
+        Levitation_Duration: 3
+        Slow_Falling_Duration: 6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 26
+      CoolDown: 20
+      Specific_Parameters:
+        Effect_Range: 9
+        Levitation_Power: 2
+        Levitation_Duration: 4
+        Slow_Falling_Duration: 8
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 32
+      CoolDown: 18
+      Specific_Parameters:
+        Effect_Range: 11
+        Levitation_Power: 3
+        Levitation_Duration: 5
+        Slow_Falling_Duration: 10
+
+  Blink:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 8
+      CoolDown: 8
+      Specific_Parameters:
+        Cast_Range: 12
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 6
+      Specific_Parameters:
+        Cast_Range: 16
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 12
+      CoolDown: 5
+      Specific_Parameters:
+        Cast_Range: 22
+
+  Sanctuary:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 20
+      CoolDown: 30
+      Specific_Parameters:
+        Effect_Range: 6
+        Buff_Power(ABSORPTION): 1
+        Buff_Duration(ABSORPTION): 12
+        Push_Power: 1.5
+        Burn_Time(Undead): 4
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 28
+      CoolDown: 28
+      Specific_Parameters:
+        Effect_Range: 7
+        Buff_Power(ABSORPTION): 2
+        Buff_Duration(ABSORPTION): 16
+        Push_Power: 2.0
+        Burn_Time(Undead): 6
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 36
+      CoolDown: 26
+      Specific_Parameters:
+        Effect_Range: 9
+        Buff_Power(ABSORPTION): 3
+        Buff_Duration(ABSORPTION): 20
+        Push_Power: 2.5
+        Burn_Time(Undead): 8
+
+  Purify:
+    Level_1:
+      Whitelisted_Spell: false
+      Mana_Cost: 10
+      CoolDown: 14
+      Specific_Parameters:
+        Effect_Range: 6
+    Level_2:
+      Whitelisted_Spell: false
+      Mana_Cost: 13
+      CoolDown: 12
+      Specific_Parameters:
+        Effect_Range: 8
+    Level_3:
+      Whitelisted_Spell: false
+      Mana_Cost: 16
+      CoolDown: 10
+      Specific_Parameters:
+        Effect_Range: 10
+
+#====================================== Wizard Path Settings ======================================#
+### List of Available Wizard Paths:
+# Note: you can change the wizard path name, add more, remove them etc, just put the same name in "Wizard_Paths" like in the examples.
+# Note: you can just remove a wizard path from the list to remote it from the server, you don't need to delete the entire configuration section from "Wizard_Paths" (unless you want to delete it cause you're never going to use)
+Available_Wizard_Paths:
+- Fire_Wizard
+- Ice_Wizard
+- Storm_Wizard
+- Psychic_Wizard
+- White_Wizard
+- Admin_Wizard
+
+### Some notes about general configuration:
+# Description: will be printed when typing the command "/wiz info <wizard path>" or just "/wiz info" if the player is already on that path.
+# Max_Level: highest attainable for that wizard path.
+# Starting_Mana: base mana from level 0.
+# Mana_per_Level: self-explaining, the wizard will increase his/her base mana when leveling up.
+# Spells: just the list of spells available when switching spells.
+
+### Leveling System: the formula is "BASE * (Number of 3 more levels than actual) / (next level number)" so:
+# Base 3: Level 1 -> 9, Level 2 -> 18, Level 3 -> 30, Level 4 -> 45, Level 5 -> 63 etc...
+# Base 4: Level 1 -> 12, Level 2 -> 24, Level 3 -> 40, Level 4 -> 60, Level 5 -> 84 etc...
+# Base 5: Level 1 -> 15, Level 2 -> 30, Level 3 -> 50, Level 4 -> 75, Level 5 -> 105 etc...
+# You can also use decimals like 3.5
+
+### Learning Spell System:
+# To give a player default spells from level 0 just set the required level to 0.
+# You can give several spells in a same level (just add more lines as the existing ones) or just ignore the levels in which you don't want to give any spell.
+# To give different spell levels you have to do it like in the examples: "FireBall:1" will give the wizard the Spell "FireBall" Level 1, when wizard reaches another level with "FireBall:2", the previous level 1 will be overrided by the new level.
+
+### Here you can customize each Wizard Path, those are the defaults but you can remove them or add all you want fully customizable.
+Wizard_Paths:
+  Fire_Wizard:
+    Description: '&cControl the FIRE Element!'
+    Max_Level: 80
+    Starting_Mana: 40
+    Mana_per_Level: 6
+    Base_Leveling: 5.0
+    Spells:
+      Level_0:
+      - FireBall:1
+      Level_4:
+      - FireBall:2
+      Level_8:
+      - FireBlast:1
+      Level_12:
+      - FireBall:3
+      Level_14:
+      - FlameDash:1
+      Level_16:
+      - FireBlast:2
+      Level_20:
+      - Destruction:1
+      Level_24:
+      - FireBlast:3
+      Level_26:
+      - InfernoNova:1
+      Level_28:
+      - Destruction:2
+      Level_32:
+      - FireAura:1
+      Level_36:
+      - Destruction:3
+      Level_38:
+      - FlameDash:2
+      Level_40:
+      - FireAura:2
+      Level_44:
+      - FireSnake:1
+      Level_48:
+      - FireAura:3
+      Level_50:
+      - InfernoNova:2
+      Level_52:
+      - FireSnake:2
+      Level_56:
+      - EyesOfDoom:1
+      Level_58:
+      - FlameDash:3
+      Level_60:
+      - FireSnake:3
+      Level_64:
+      - EyesOfDoom:2
+      Level_68:
+      - Meteor:1
+      Level_70:
+      - InfernoNova:3
+      Level_72:
+      - EyesOfDoom:3
+      Level_76:
+      - Meteor:2
+      Level_80:
+      - EyesOfDoom:4
+      - Meteor:3
+
+  Ice_Wizard:
+    Description: '&9Freeze your Opponents!'
+    Max_Level: 70
+    Starting_Mana: 40
+    Mana_per_Level: 7
+    Base_Leveling: 5.5
+    Spells:
+      Level_0:
+      - FrostBite:1
+      Level_4:
+      - FrostBite:2
+      Level_8:
+      - Hypothermia:1
+      Level_12:
+      - FrostBite:3
+      Level_14:
+      - FrostNova:1
+      Level_16:
+      - Hypothermia:2
+      Level_20:
+      - IceAura:1
+      Level_24:
+      - Hypothermia:3
+      Level_26:
+      - GlacialLance:1
+      Level_28:
+      - IceAura:2
+      Level_32:
+      - IceJail:1
+      Level_34:
+      - FrostNova:2
+      Level_36:
+      - IceAura:3
+      Level_40:
+      - IceJail:2
+      Level_44:
+      - IceWall:1
+      Level_46:
+      - GlacialLance:2
+      Level_48:
+      - IceJail:3
+      Level_52:
+      - IceWall:2
+      Level_54:
+      - FrostNova:3
+      Level_56:
+      - Blizzard:1
+      Level_60:
+      - IceWall:3
+      Level_64:
+      - Blizzard:2
+      Level_66:
+      - GlacialLance:3
+      Level_70:
+      - Blizzard:3
+
+  Storm_Wizard:
+    Description: '&eTesla would be Proud!'
+    Max_Level: 70
+    Starting_Mana: 40
+    Mana_per_Level: 8
+    Base_Leveling: 6
+    Spells:
+      Level_0:
+      - Bolt:1
+      Level_4:
+      - Bolt:2
+      Level_8:
+      - Thunder:1
+      Level_12:
+      - Bolt:3
+      Level_14:
+      - TempestLeap:1
+      Level_16:
+      - Thunder:2
+      Level_20:
+      - ThunderBolt:1
+      Level_24:
+      - Thunder:3
+      Level_26:
+      - ChainLightning:1
+      Level_28:
+      - ThunderBolt:2
+      Level_32:
+      - StaticAura:1
+      Level_34:
+      - TempestLeap:2
+      Level_36:
+      - ThunderBolt:3
+      Level_40:
+      - StaticAura:2
+      Level_44:
+      - StormChild:1
+      Level_46:
+      - ChainLightning:2
+      Level_48:
+      - StaticAura:3
+      Level_52:
+      - StormChild:2
+      Level_54:
+      - TempestLeap:3
+      Level_56:
+      - LightningVeins:1
+      Level_60:
+      - StormChild:3
+      Level_62:
+      - ChainLightning:3
+      Level_64:
+      - LightningVeins:2
+      Level_67:
+      - LightningVeins:3
+      Level_70:
+      - LightningVeins:4
+
+  Psychic_Wizard:
+    Description: '&dNinja, Dovahkiin, ???'
+    Max_Level: 75
+    Starting_Mana: 40
+    Mana_per_Level: 6
+    Base_Leveling: 4.5
+    Spells:
+      Level_0:
+      - Mobility:1
+      Level_4:
+      - Mobility:2
+      Level_8:
+      - Invisibility:1
+      Level_12:
+      - Mobility:3
+      Level_14:
+      - Blink:1
+      Level_16:
+      - Invisibility:2
+      Level_20:
+      - PsychoWave:1
+      Level_24:
+      - PsychoWave:2
+      Level_26:
+      - Gravity:1
+      Level_28:
+      - NightVision:1
+      Level_32:
+      - PsychoWave:3
+      Level_34:
+      - Blink:2
+      Level_36:
+      - NightVision:2
+      Level_40:
+      - Telekinesis:1
+      Level_44:
+      - Telekinesis:2
+      Level_46:
+      - Gravity:2
+      Level_48:
+      - FusRoDah:1
+      Level_52:
+      - Telekinesis:3
+      Level_54:
+      - Blink:3
+      Level_56:
+      - FusRoDah:2
+      Level_60:
+      - Void:1
+      Level_64:
+      - FusRoDah:3
+      Level_68:
+      - Void:2
+      Level_70:
+      - Gravity:3
+      Level_75:
+      - Void:3
+
+  White_Wizard:
+    Description: '&fNot only a Healer...'
+    Max_Level: 80
+    Starting_Mana: 40
+    Mana_per_Level: 6
+    Base_Leveling: 4.5
+    Spells:
+      Level_0:
+      - SelfHeal:1
+      Level_4:
+      - SelfHeal:2
+      Level_8:
+      - HolyLight:1
+      Level_12:
+      - SelfHeal:3
+      Level_14:
+      - Purify:1
+      Level_16:
+      - HolyLight:2
+      Level_20:
+      - SuperSoldier:1
+      Level_24:
+      - HolyLight:3
+      Level_26:
+      - Sanctuary:1
+      Level_28:
+      - SuperSoldier:2
+      Level_32:
+      - AreaHealing:1
+      Level_36:
+      - SuperSoldier:3
+      Level_38:
+      - Purify:2
+      Level_40:
+      - AreaHealing:2
+      Level_44:
+      - SwineFury:1
+      Level_48:
+      - AreaHealing:3
+      Level_50:
+      - Sanctuary:2
+      Level_52:
+      - SwineFury:2
+      Level_56:
+      - RegenerationAura:1
+      Level_60:
+      - SwineFury:3
+      Level_62:
+      - Purify:3
+      Level_64:
+      - RegenerationAura:2
+      Level_68:
+      - LightChains:1
+      Level_72:
+      - RegenerationAura:3
+      Level_74:
+      - Sanctuary:3
+      Level_76:
+      - LightChains:2
+      Level_80:
+      - LightChains:3
+
+  Admin_Wizard:
+    Description: '&bDesigned for Admins/Testers or just having fun!'
+    Max_Level: 0
+    Starting_Mana: 9999
+    Mana_per_Level: 0
+    Base_Leveling: 0
+    Spells:
+      Level_0:
+      - FireBall:1
+      - FireBlast:1
+      - FlameDash:1
+      - Destruction:1
+      - InfernoNova:1
+      - FireAura:1
+      - FireSnake:1
+      - EyesOfDoom:1
+      - Meteor:1
+      - FrostBite:1
+      - Hypothermia:1
+      - FrostNova:1
+      - IceAura:1
+      - GlacialLance:1
+      - IceJail:1
+      - IceWall:1
+      - Blizzard:1
+      - Bolt:1
+      - Thunder:1
+      - TempestLeap:1
+      - ThunderBolt:1
+      - ChainLightning:1
+      - StaticAura:1
+      - StormChild:1
+      - LightningVeins:1
+      - Mobility:1
+      - Invisibility:1
+      - Blink:1
+      - PsychoWave:1
+      - NightVision:1
+      - Telekinesis:1
+      - FusRoDah:1
+      - Gravity:1
+      - Void:1
+      - SelfHeal:1
+      - HolyLight:1
+      - Purify:1
+      - SuperSoldier:1
+      - Sanctuary:1
+      - AreaHealing:1
+      - SwineFury:1
+      - RegenerationAura:1
+      - LightChains:1

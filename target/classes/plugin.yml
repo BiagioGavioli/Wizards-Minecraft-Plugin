@@ -1,0 +1,15 @@
+name: Wizards
+version: 1.5.2
+api-version: '1.21'
+description: As the name says, this plugin is a mix of RPG and MAGIC, you can become a Wizard with a ton of spells (currently 43 different spells!) to learn and use, mana system (various ways to regen mana), levels...
+authors: [Jose Manuel Gassin Perez-Traverso, BlazeLegend1981]
+main: com.gmail.josemanuelgassin.Wizards._Wizards
+softdepend: [Vault, WorldGuard, WorldEdit]
+
+commands:
+  wiz:
+permissions:
+  wizards.admin:
+    default: op
+  wizards.user:
+    default: op
